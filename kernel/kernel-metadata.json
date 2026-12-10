@@ -1,0 +1,14 @@
+{
+  "kernel_type": "notebook",
+  "language": "python",
+  "name": "enveda-casmi26-nn-full-v2",
+  "id": "prinshudewangan/enveda-casmi26-nn-full-v2",
+  "code_file": "submit_nn_full.ipynb",
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "title": "Enveda CASMI26 NN Full v2"
+}
