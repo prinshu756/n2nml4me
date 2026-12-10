@@ -1,63 +1,108 @@
 import json
 import pandas as pd
-from io import StringIO
-from kaggle.api.kaggle_api_extended import KaggleApi
+import numpy as np
+import ast
 
-csv_data = """molecule_id,smiles
-m_005e53,CN(Cc1ncccc1C(=O)O)CC1(c2ccc(Br)cc2)CC1
-m_006153,COc1ccc(N2CC(C(=O)Nc3nncn3C3CC3)CC2=O)cc1
-m_00b5aa,COc1ccnc(CN2CCOCC3(CCCC3)C2)c1OC
-m_01e922,Cc1ccn(C(=O)c2ccc(NC(=O)C3CCCCC3)cc2)n1
-m_0259d4,O=C(NCCCn1ccnc1)NCCc1coc(-c2ccccc2)n1
-m_02d188,Cc1ccc(CC(=O)N2CCN(C(=O)CC(C)(C)C#N)CC2)cc1
-m_0318b5,O=C(Nc1ccc(F)cc1)C(c1ccccc1)N1CCC(n2cccn2)CC1
-m_043e86,OC(CNc1ncc(Cl)cc1F)CN1CCOCC1
-m_050bf1,CCc1noc(COCC(=O)N2CC(C)(C)OC3COCC32)n1
-m_05b52e,CC1=C(CC(=O)O)c2cc(F)ccc2C1=Cc1ccc(S(C)(=O)=O)cc1"""
+# Spectrum featurization (binned m/z histogram)
+MZ_MIN, MZ_MAX, BIN_WIDTH = 50.0, 1500.0, 1.0
+N_BINS = int((MZ_MAX - MZ_MIN) / BIN_WIDTH)
 
-csv_lines = csv_data.strip().split('\n')
+def parse_list(x):
+    if isinstance(x, (list, tuple, np.ndarray)):
+        return list(x)
+    if isinstance(x, str):
+        try:
+            return ast.literal_eval(x)
+        except Exception:
+            return []
+    return []
 
-code_lines = [
-    "import pandas as pd\n",
-    "from io import StringIO\n",
-    "from kaggle.api.kaggle_api_extended import KaggleApi\n",
-    "\n",
-    "csv_data = '''\\n",
-]
-for line in csv_lines:
-    code_lines.append(line + "\\n")
-code_lines.append("'''\n")
-code_lines.extend([
-    "\n",
-    "df = pd.read_csv(StringIO(csv_data))\n",
-    "print('Submission shape:', df.shape)\n",
-    "print(df.head(5))\n",
-    "\n",
-    "SUB = '/kaggle/working/submission.csv'\n",
-    "df.to_csv(SUB, index=False)\n",
-    "print('Saved:', SUB)\n",
-    "\n",
-    "print('Submitting via Kaggle API (no authenticate call)...')\n",
-    "api = KaggleApi()\n",
-    "print('API object created')\n",
-    "res = api.competition_submit(file_name=SUB,\n",
-    "    competition='enveda-CASMI26-molecule-id-mass-spectra',\n",
-    "    message='CPU nearest-neighbor submission v5')\n",
-    "print('SUBMISSION RESULT:', res)\n",
-    "\n",
-    "print('DONE.')\n",
-])
+def spectrum_features(mzs, ints):
+    vec = np.zeros(N_BINS, dtype=np.float32)
+    if len(mzs) and len(ints):
+        mzs = np.asarray(mzs, dtype=np.float32)
+        ints = np.asarray(ints, dtype=np.float32)
+        mask = (mzs >= MZ_MIN) & (mzs <= MZ_MAX) & np.isfinite(mzs) & np.isfinite(ints)
+        mzs = mzs[mask]; ints = ints[mask]
+        if len(mzs):
+            # Log transform intensities
+            ints = np.log1p(ints)
+            idx = ((mzs - MZ_MIN) / BIN_WIDTH).astype(int)
+            idx = np.clip(idx, 0, N_BINS - 1)
+            np.add.at(vec, idx, ints)
+    s = vec.sum()
+    if s > 0:
+        vec /= s
+    return vec
 
-cells = [{"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": code_lines}]
-nb = {
-    "cells": cells,
-    "metadata": {
-        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-        "language_info": {"name": "python", "version": "3.13"}
-    },
-    "nbformat": 4,
-    "nbformat_minor": 4
-}
-with open('kernel/submit_no_auth_v3.ipynb', 'w') as f:
-    json.dump(nb, f, indent=1)
-print("Notebook created")
+# Load data from Kaggle input
+TRAIN = "/kaggle/input/competitions/enveda-CASMI26-molecule-id-mass-spectra/train.parquet"
+TEST = "/kaggle/input/competitions/enveda-CASMI26-molecule-id-mass-spectra/test.parquet"
+SAMPLE = "/kaggle/input/competitions/enveda-CASMI26-molecule-id-mass-spectra/sample_submission.csv"
+
+train = pd.read_parquet(TRAIN)
+test = pd.read_parquet(TEST)
+sample = pd.read_csv(SAMPLE)
+
+print('Train shape:', train.shape)
+print('Test shape:', test.shape)
+
+# Build per-molecule train index
+smiles_to_feat = {}
+smiles_count = {}
+print('Aggregating train spectra per molecule...')
+for i in range(len(train)):
+    row = train.iloc[i]
+    smi = row['normalized_smiles']
+    if not isinstance(smi, str) or not smi:
+        continue
+    f = spectrum_features(parse_list(row.get('ms2_mzs', [])), parse_list(row.get('ms2_normalized_intensities', [])))
+    if smi in smiles_to_feat:
+        smiles_to_feat[smi] += f
+        smiles_count[smi] += 1.0
+    else:
+        smiles_to_feat[smi] = f.copy()
+        smiles_count[smi] = 1.0
+
+uniq_smiles = list(smiles_to_feat.keys())
+F = np.stack([smiles_to_feat[s] / smiles_count[s] for s in uniq_smiles]).astype(np.float32)
+Fn = F / (np.linalg.norm(F, axis=1, keepdims=True) + 1e-9)
+print('Train molecule index:', Fn.shape)
+
+# Predict test
+test_mol_ids = test['molecule_id'].astype(str).unique()
+print('Test molecules:', len(test_mol_ids))
+
+pred = {}
+for mid in test_mol_ids:
+    sub = test[test['molecule_id'].astype(str) == mid]
+    vecs = []
+    for _, r in sub.iterrows():
+        f = spectrum_features(parse_list(r.get('ms2_mzs', [])), parse_list(r.get('ms2_normalized_intensities', [])))
+        vecs.append(f)
+    v = np.mean(np.stack(vecs), axis=0).astype(np.float32)
+    n = np.linalg.norm(v)
+    if n > 0:
+        v = v / n
+    sims = Fn @ v
+    top_k = np.argsort(sims)[::-1][:25]
+    pred[mid] = [uniq_smiles[i] for i in top_k]
+
+# Build submission matching sample format
+sub_rows = []
+for _, row in sample.iterrows():
+    mid = row['molecule_id']
+    if mid in pred:
+        smi_str = ';'.join(pred[mid])
+    else:
+        smi_str = ';'.join(['CCO'] * 25)
+    sub_rows.append({'molecule_id': mid, 'smiles': smi_str})
+
+final = pd.DataFrame(sub_rows)
+print('Final submission shape:', final.shape)
+print(final.head(5))
+
+SUB = '/kaggle/working/submission.csv'
+final.to_csv(SUB, index=False)
+print('Saved:', SUB)
+print('DONE.')
