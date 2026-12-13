@@ -23,8 +23,16 @@
 - Rank-1 gap (0.591) belongs to private trained models — not reproducible from public components.
 - Public-LB noise floor ±0.02 on ~124 visible molecules; tie block of 1,134 teams at 0.532.
 
-## Final-day plan (UTC day Dec 14)
-- 00:11 UTC: automation fires — 2 fresh kernelVersion-3 re-roll tickets (non-decreasing, best-score-counts);
-  3 slots held in reserve for spaced rolls; last ticket timed so its score lands before 23:59 UTC cutoff.
-- Fallback on any ERROR: kernelVersion 2 (the proven 0.532 run).
+## Final-day plan (UTC day Dec 14) — REVISED after fresh LB download (20:54 UTC Dec 13)
+- Fresh LB evidence: 7,337 teams; we rank **679** at 0.532; **84 teams sit at exactly 0.533** (display rounding ⇒
+  a true +0.0005 gain flips the digit); best-score-counts makes every DISTINCT probe a free lottery draw
+  (downside 0 — the 0.532 is kept; upside ~60-150 rank places). Identical re-rolls have 0% upside (re-roll #1
+  proved the stack deterministic).
+- Probes staged (one-variable, built on the 0.532 base):
+  - `rrf4` — RRF_OFFSET 3.0 → 4.0 (k in the neural reciprocal-rank fusion)
+  - `rra30` — NEON17_RRF_ALPHA 0.25 → 0.30 (12-scorer fusion 0.75z+0.25RRF balance)
+  - `rra20` — NEON17_RRF_ALPHA 0.25 → 0.20 (queued; Kaggle 2-concurrent-GPU cap)
+- Automation `casmi26-final-day-distinct-probes` fires 00:11 UTC (05:41 IST): submits up to 2 COMPLETE probe
+  outputs; falls back to an identical kernelVersion-3 re-roll if none ready; 3 slots in reserve; last ticket
+  submitted by ~18:00 UTC so its score lands before the 23:59 UTC cutoff; kernelVersion 2 fallback on ERROR.
 - Any ≥0.533 result gets committed and pushed here immediately.
