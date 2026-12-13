@@ -29,9 +29,9 @@
   (downside 0 — the 0.532 is kept; upside ~60-150 rank places). Identical re-rolls have 0% upside (re-roll #1
   proved the stack deterministic).
 - Probes staged (one-variable, built on the 0.532 base):
-  - `rrf4` — RRF_OFFSET 3.0 → 4.0 (k in the neural reciprocal-rank fusion)
-  - `rra30` — NEON17_RRF_ALPHA 0.25 → 0.30 (12-scorer fusion 0.75z+0.25RRF balance)
-  - `rra20` — NEON17_RRF_ALPHA 0.25 → 0.20 (queued; Kaggle 2-concurrent-GPU cap)
+  - `rrf4` — RRF_OFFSET 3.0 → 4.0 (k in the neural reciprocal-rank fusion) — QUEUED for GPU
+  - `rra30` — NEON17_RRF_ALPHA 0.25 → 0.30 (12-scorer fusion 0.75z+0.25RRF balance) — **COMPLETE** (03:20 IST Dec 14), output ready
+  - `rra20` — NEON17_RRF_ALPHA 0.25 → 0.20 — pushed (03:20 IST), queued behind rrf4
 - Automation `casmi26-final-day-distinct-probes` fires 00:11 UTC (05:41 IST): submits up to 2 COMPLETE probe
   outputs; falls back to an identical kernelVersion-3 re-roll if none ready; 3 slots in reserve; last ticket
   submitted by ~18:00 UTC so its score lands before the 23:59 UTC cutoff; kernelVersion 2 fallback on ERROR.
