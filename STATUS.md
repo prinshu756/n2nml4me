@@ -22,12 +22,11 @@
 | rrf4 | RRF_OFFSET 3.0 → 4.0 | 59834437 |
 | rra30 | NEON17_RRF_ALPHA 0.25 → 0.30 | 59834452 |
 | rra20 | NEON17_RRF_ALPHA 0.25 → 0.20 | 59834472 |
-| lhg80 | LIB_HIT_GATE 0.78 → 0.80 | pending submission (kernel COMPLETE expected ~07:30 IST) |
-| ajn40 | NEON17_ALPHA_JN 0.45 → 0.40 | pending submission (kernel COMPLETE expected ~07:30 IST) |
+| lhg80 | LIB_HIT_GATE 0.78 → 0.80 | 59842763 |
+| ajn40 | NEON17_ALPHA_JN 0.45 → 0.40 | 59842765 |
 
-Automation `casmi26-new-probe-submissions` fires 08:45 IST: submits lhg80/ajn40 outputs (last 2 of the
-5-slot day), resubmits on any ERROR (v2 fallback), pushes any ≥0.533 here immediately, and posts the
-day's ladder update.
+All 5 final-day slots spent on DISTINCT one-variable probes (08:47 IST). First scores expected
+~10:00-13:00 IST. No ERRORs; re-roll #2 confirmed 0.532 again (determinism #2).
 
 ## Findings
 - Public-stack ceiling verified at **0.532**: 5 of our probes + cosmorin's 8-variant ledger + a fresh Dec-13 scan
