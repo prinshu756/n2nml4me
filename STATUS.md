@@ -1,7 +1,8 @@
 # CASMI26 Status — final day (Dec 14, deadline 23:59 UTC)
 
-## Standing
-- **Best public score: 0.532 (MRR@25)** — rank ~666/7333 (top 9.1%)
+## Standing — REAL-TIME (LB downloaded 20:24 UTC Dec 14)
+- **Best public score: 0.532 (MRR@25)** — **rank 692/7416 (top 9.3%)**
+- 691 teams >0.532; 1,255 teams =0.532; rank 1 = 0.595; top-1% boundary = 0.545 (rank 73)
 - Notebook: Kaggle `prinshudewangan/casmi26-twelve-model-rank-2-25-fusion-v1` (fork of mizeroluckygall's 0.532 twelve-model ranks-2-25 fusion)
 
 ## Ladder (all scored submissions)
