@@ -25,8 +25,20 @@
 | lhg80 | LIB_HIT_GATE 0.78 → 0.80 | 59842763 |
 | ajn40 | NEON17_ALPHA_JN 0.45 → 0.40 | 59842765 |
 
-All 5 final-day slots spent on DISTINCT one-variable probes (08:47 IST). First scores expected
-~10:00-13:00 IST. No ERRORs; re-roll #2 confirmed 0.532 again (determinism #2).
+## FINAL-DAY RESULTS (all 5 probes scored by 17:22 IST Dec 14)
+| Probe | Score | Verdict |
+|---|---|---|
+| rrf4 (RRF_OFFSET 4.0) | 0.528 | LOSS — k-knob sensitive, direction down |
+| rra30 (RRF_ALPHA 0.30) | 0.532 | tie |
+| rra20 (RRF_ALPHA 0.20) | 0.532 | tie |
+| lhg80 (LIB_HIT_GATE 0.80) | 0.532 | tie |
+| ajn40 (ALPHA_JN 0.40) | 0.532 | tie |
+
+**No probe beat 0.532.** Combined with the 5 pre-deadline probes, 3 deterministic re-rolls, and
+cosmorin's 8-variant ledger, the public-stack ceiling of **0.532** is confirmed by 13+ distinct
+scored variants. Final standing: **0.532, rank ~679/7337 (top 9.3%)** — best-score-counts keeps
+the best. Quota 5/5 spent; the next reset (00:00 UTC) falls after the 23:59 UTC deadline, so the
+submission campaign is closed.
 
 ## Findings
 - Public-stack ceiling verified at **0.532**: 5 of our probes + cosmorin's 8-variant ledger + a fresh Dec-13 scan
