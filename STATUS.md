@@ -17,6 +17,15 @@
 | v1 re-roll #2 | 59821073 | pending |
 | v1 re-roll #3 (expiring-slot free roll) | 59827956 | pending |
 
+## Top-1% assessment (22:32 UTC Dec 14 — 87 min before deadline, verified from Kaggle)
+- `kaggle competitions list` → deadline **2026-12-14 23:59:00 UTC** (Featured, $50k, 7,415 teams)
+- Top 1% = rank 73 = **0.545**; our ceiling from public components = **0.532** (13+ scored variants)
+- Quota 5/5 spent on UTC Dec 14; two independent submit attempts rejected (400); quota reset
+  (00:00 UTC Dec 15) falls 1 minute after the deadline ⇒ **no further submissions possible**
+- Scoring-queue latency 8–17h ⇒ even a permitted submission could not score in the remaining window
+- ⇒ **Top 1% on this competition's public LB is unattainable**; final prizes are decided on the
+  private LB using our auto-selected best submission (the 0.532 stack) — already locked in
+
 ## Final-day probe submissions (00:03 UTC Dec 14 — all distinct free draws)
 | Probe | Change | Ref |
 |---|---|---|
