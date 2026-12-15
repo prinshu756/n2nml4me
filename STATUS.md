@@ -1,4 +1,21 @@
-# CASMI26 Status — final day (Dec 14, deadline 23:59 UTC)
+# CASMI26 Status — FINAL (competition closed Dec 14 23:59 UTC)
+
+## Final results (post-close, official)
+- **Public LB: 0.532 — final rank 859/7425 (top 11.6%)** (official post-close CSV Rank column)
+- **Private LB (prize-deciding): 0.370** — our best private score; private rank visible on the
+  competition's Private Leaderboard tab (not exposed via API/CLI)
+- Public→private shake-down: 0.532 → 0.370 (the ~124-molecule public slice was optimistic)
+- Probe verdicts carried into private: rrf4 = 0.366 (worst), lhg80 = 0.368, ajn40 = 0.369,
+  the pure 0.532 stack variants = **0.370 (best)** — the fail-closed endgame was validated post-hoc
+
+## Journey
+- Start: unranked → forked the best public notebook (0.532 twelve-model fusion) → rank 7045 → ~634
+- 10 distinct one-variable probes + 3 deterministic re-rolls; 13+ variants confirmed the public ceiling
+- Real-time final: rank 692/7416 before close; final public snapshot 859/7425 as late scores landed
+- Goal "top 1%" (0.545 public / rank 73) was unattainable from public components: the gap belongs to
+  privately trained scorer ensembles, and quota (5/5) + the 8–17h scoring queue closed every lever
+
+## Standing (pre-close snapshot for history)
 
 ## Standing — REAL-TIME (LB downloaded 20:24 UTC Dec 14)
 - **Best public score: 0.532 (MRR@25)** — **rank 692/7416 (top 9.3%)**
