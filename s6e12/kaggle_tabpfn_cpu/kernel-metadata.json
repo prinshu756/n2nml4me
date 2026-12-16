@@ -1,0 +1,15 @@
+{
+  "id": "prinshudewangan/s6e12-tabpfn-cpu-full560",
+  "title": "S6E12 TabPFN CPU Full560",
+  "code_file": "tabpfn_cpu_full560.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": ["playground-series-s6e12"],
+  "kernel_sources": [],
+  "model_sources": []
+}
