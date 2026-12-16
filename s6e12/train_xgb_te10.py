@@ -33,8 +33,8 @@ folds = list(StratifiedKFold(10, shuffle=True, random_state=42).split(np.zeros(l
 params = dict(
     objective="binary:logistic", learning_rate=0.05, max_depth=2, max_bin=4096,
     num_parallel_tree=2, min_child_weight=5, subsample=0.8, colsample_bytree=0.5,
-    reg_lambda=1.0, n_estimators=2600, tree_method="hist", device="cuda",
-    enable_categorical=True, max_cat_to_onehot=64, random_state=737, n_jobs=8,
+    reg_lambda=1.0, n_estimators=2600, tree_method="hist", device="cpu", n_jobs=8,
+    enable_categorical=True, max_cat_to_onehot=64, random_state=737,
     early_stopping_rounds=200, eval_metric="auc",
 )
 oof = np.zeros(len(train), dtype=np.float64)
