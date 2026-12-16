@@ -4,6 +4,7 @@ import json
 import time
 from pathlib import Path
 
+import gc
 import numpy as np
 import pandas as pd
 import xgboost as xgb
@@ -31,8 +32,8 @@ print(f"features={len(features)} te={len(key_specs)}", flush=True)
 folds = list(StratifiedKFold(10, shuffle=True, random_state=42).split(np.zeros(len(y)), y))
 params = dict(
     objective="binary:logistic", learning_rate=0.05, max_depth=2, max_bin=4096,
-    num_parallel_tree=5, min_child_weight=5, subsample=0.8, colsample_bytree=0.5,
-    reg_lambda=1.0, n_estimators=6000, tree_method="hist", device="cuda",
+    num_parallel_tree=2, min_child_weight=5, subsample=0.8, colsample_bytree=0.5,
+    reg_lambda=1.0, n_estimators=2600, tree_method="hist", device="cuda",
     enable_categorical=True, max_cat_to_onehot=64, random_state=737, n_jobs=8,
     early_stopping_rounds=200, eval_metric="auc",
 )
@@ -41,19 +42,37 @@ pred = np.zeros(len(test), dtype=np.float64)
 iters = []
 fold_auc = []
 for fold, (a, b) in enumerate(folds):
+    oof_file = OUT / f"oof_fold{fold}.npy"
+    test_file = OUT / f"test_fold{fold}.npy"
+    meta_file = OUT / f"meta_fold{fold}.json"
+    if oof_file.exists() and test_file.exists() and meta_file.exists():
+        meta = json.loads(meta_file.read_text())
+        oof[b] = np.load(oof_file)
+        pred += np.load(test_file) / len(folds)
+        iters.append(meta["iterations"])
+        fold_auc.append(meta["auc"])
+        print(f"fold={fold} resumed auc={meta['auc']:.8f}", flush=True)
+        continue
     t0 = time.time()
     Xa, Xb, Xt = train.iloc[a][features].copy(), train.iloc[b][features].copy(), test[features].copy()
     Xa, Xb, Xt = add_target_encodings(Xa, y[a], Xb, Xt, key_specs, key_specs, a, b, fold)
     model = xgb.XGBClassifier(**params)
     model.fit(Xa, y[a], eval_set=[(Xb, y[b])], verbose=False)
-    oof[b] = model.predict_proba(Xb)[:, 1]
-    pred += model.predict_proba(Xt)[:, 1] / len(folds)
+    fold_oof = model.predict_proba(Xb)[:, 1]
+    fold_test = model.predict_proba(Xt)[:, 1]
+    oof[b] = fold_oof
+    pred += fold_test / len(folds)
     iters.append(int(model.best_iteration) + 1)
-    auc = roc_auc_score(y[b], oof[b])
+    auc = roc_auc_score(y[b], fold_oof)
     fold_auc.append(auc)
+    np.save(oof_file, fold_oof)
+    np.save(test_file, fold_test)
+    meta_file.write_text(json.dumps({"fold": fold, "auc": auc, "iterations": iters[-1]}))
     np.save(OUT / "oof_partial.npy", oof)
     np.save(OUT / "test_partial.npy", pred * len(folds) / (fold + 1))
     print(f"fold={fold} auc={auc:.8f} trees={iters[-1]} elapsed={time.time()-t0:.0f}s total={time.time()-T0:.0f}s", flush=True)
+    del Xa, Xb, Xt, model, fold_oof, fold_test
+    gc.collect()
 auc = roc_auc_score(y, oof)
 np.save(OUT / "oof.npy", oof)
 np.save(OUT / "test.npy", pred)
