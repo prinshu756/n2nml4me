@@ -1,0 +1,15 @@
+{
+  "id": "prinshudewangan/s6e12-xgb-cpu-10fold-ga2m",
+  "title": "S6E12 XGB CPU 10Fold GA2M",
+  "code_file": "train_xgb_cpu.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": ["playground-series-s6e12"],
+  "kernel_sources": [],
+  "model_sources": []
+}
