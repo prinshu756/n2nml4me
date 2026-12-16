@@ -34,6 +34,7 @@ params = dict(
     num_parallel_tree=5, min_child_weight=5, subsample=0.8, colsample_bytree=0.5,
     reg_lambda=1.0, n_estimators=6000, tree_method="hist", device="cuda",
     enable_categorical=True, max_cat_to_onehot=64, random_state=737, n_jobs=8,
+    early_stopping_rounds=200, eval_metric="auc",
 )
 oof = np.zeros(len(train), dtype=np.float64)
 pred = np.zeros(len(test), dtype=np.float64)
@@ -44,8 +45,7 @@ for fold, (a, b) in enumerate(folds):
     Xa, Xb, Xt = train.iloc[a][features].copy(), train.iloc[b][features].copy(), test[features].copy()
     Xa, Xb, Xt = add_target_encodings(Xa, y[a], Xb, Xt, key_specs, key_specs, a, b, fold)
     model = xgb.XGBClassifier(**params)
-    model.fit(Xa, y[a], eval_set=[(Xb, y[b])], verbose=False,
-              callbacks=[xgb.callback.EarlyStopping(rounds=200, save_best=True)])
+    model.fit(Xa, y[a], eval_set=[(Xb, y[b])], verbose=False)
     oof[b] = model.predict_proba(Xb)[:, 1]
     pred += model.predict_proba(Xt)[:, 1] / len(folds)
     iters.append(int(model.best_iteration) + 1)
