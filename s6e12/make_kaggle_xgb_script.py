@@ -13,7 +13,7 @@ xgb_code = xgb_code.replace("from train_struct_lgb import DATA, add_unsupervised
 old = 'ROOT = Path(__file__).resolve().parent\nOUT = ROOT / "artifacts" / "xgb_te10"'
 new = ('ROOT = Path("/kaggle/working")\n'
        'OUT = ROOT / "xgb_te10"\n'
-       'DATA = next(p.parent for p in ROOT.rglob("sample_submission.csv") if "playground-series-s6e12" in str(p).lower())')
+       'DATA = next(p.parent for p in Path("/kaggle/input").rglob("sample_submission.csv") if "playground-series-s6e12" in str(p).lower())')
 assert old in xgb_code
 xgb_code = xgb_code.replace(old, new)
 header = ('import subprocess\n'

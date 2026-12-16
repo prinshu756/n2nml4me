@@ -158,7 +158,7 @@ from scipy.stats import rankdata
 
 ROOT = Path("/kaggle/working")
 OUT = ROOT / "xgb_te10"
-DATA = next(p.parent for p in ROOT.rglob("sample_submission.csv") if "playground-series-s6e12" in str(p).lower())
+DATA = next(p.parent for p in Path("/kaggle/input").rglob("sample_submission.csv") if "playground-series-s6e12" in str(p).lower())
 OUT.mkdir(parents=True, exist_ok=True)
 T0 = time.time()
 train = pd.read_csv(DATA / "train.csv")
