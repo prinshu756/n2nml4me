@@ -39,7 +39,7 @@ cat_idx = [both.columns.get_loc(c) for c in cats]
 X = both.to_numpy(np.float32)
 Xtr, Xte = X[:len(train)], X[len(train):]
 _, val = list(StratifiedKFold(5, shuffle=True, random_state=42).split(np.zeros(len(y)), y))[FOLD]
-fit_idx = np.where(np.arange(len(y)) != val)[0]
+fit_idx = np.where(~np.isin(np.arange(len(y)), val))[0]
 print(f"fit={len(fit_idx):,} val={len(val):,} features={X.shape[1]}", flush=True)
 
 ckpt = hf_hub_download("Prior-Labs/tabpfn_3_5", "tabpfn-v3.5-fast-20260909.safetensors")
