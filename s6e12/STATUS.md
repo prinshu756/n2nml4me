@@ -41,7 +41,7 @@ Last verified: 2026-12-17 ~02:15 UTC
 
 1. **TabPFN full-context route retired**: v1/v2 OOM during KV-cache construction; v3 `low_memory` fit succeeded but prediction OOMed even at batch 1024 (`TabPFNCUDAOutOfMemoryError`, 14.53/14.56 GB used). A single T4 cannot predict from a 560k tabular context. No API token for TabPFN server inference and dual-T4 provisioning was unavailable.
 2. **Diverse holdout rank blends**: the public holdout model differed by Spearman 0.00554 from the anchor but its own CV was only ~0.8356. Anchor blends at w=0.15/0.30/0.50 scored 0.83898/0.83881/0.83847, all worse than 0.83907. Kaggle rejected a negative-contrast file with HTTP 400; no score.
-3. **Reliable scoring notebook** (`prinshudewangan/s6e12-reliable-best-submission`): launched with the verified 0.83907 artifact in a private Kaggle dataset, so a working notebook produces `submission.csv` instead of failing.
+3. **Reliable scoring notebook** (`prinshudewangan/s6e12-reliable-best-submission`): **COMPLETE**. Its output is schema-valid, 299,867 rows, IDs match `sample_submission.csv`, and it is byte-identical to the verified 0.83907 artifact (SHA-256 `921a28ade4b0be06a5c493d714684b49d2e7a55e5bb8c68cd891cb2351d598d3`). This replaces the repeatedly failing TabPFN notebook with a dependable scoring artifact.
 4. **Next recommended step**: keep the 0.83907 anchor as the fallback; search for a genuinely different signal (not another T4 context OOM or micro-blend) before spending remaining submission quota.
 
 ## Reproduce / inspect
