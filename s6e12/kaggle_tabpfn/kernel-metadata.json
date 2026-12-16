@@ -1,0 +1,15 @@
+{
+  "id": "prinshudewangan/s6e12-tabpfn35-context420k",
+  "title": "S6E12 TabPFN35 Context420K",
+  "code_file": "tabpfn35_context420k.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": ["playground-series-s6e12"],
+  "kernel_sources": [],
+  "model_sources": []
+}
