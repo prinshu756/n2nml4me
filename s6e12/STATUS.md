@@ -1,6 +1,6 @@
 # S6E12 campaign status
 
-Last verified: 2026-12-17 ~00:30 UTC
+Last verified: 2026-12-17 ~01:45 UTC
 
 ## Objective and leaderboard
 
@@ -36,7 +36,7 @@ Last verified: 2026-12-17 ~00:30 UTC
 
 ## Current experiments
 
-1. **TabPFN-3.5-Fast 560k probe** (`prinshudewangan/s6e12-tabpfn35-fast-560k`, source `kaggle_tabpfn_fast560/tabpfn35_fast560k.py`): version 1 failed with CUDA OOM during KV-cache construction (12.44/14.56 GB used; needed another 2.14 GB). Version 2 was pushed with `keep_cache_on_device=False`, which offloads the KV cache to CPU while retaining raw 27 columns, 2 estimators, and the full ~560k context. Slower inference is acceptable; no context/quality tradeoff.
+1. **TabPFN-3.5-Fast 560k probe** (`prinshudewangan/s6e12-tabpfn35-fast-560k`, source `kaggle_tabpfn_fast560/tabpfn35_fast560k.py`): versions 1 and 2 both failed with the same CUDA OOM during explicit KV-cache construction (12.44/14.56 GB used; needed another 2.14 GB); `keep_cache_on_device=False` did not prevent building the cache on GPU. Version 3 now uses `fit_mode="low_memory"` (no prebuilt KV cache), batch 1024, 2 estimators at 560k, and an automatic in-notebook fallback to 420k/1 estimator on OOM.
 2. **Next recommended step**: if fast-560k v2 fold 0 beats 0.837745, extend to five folds and blend with the public anchor; otherwise retain 0.83907 and move to a different model family. Rejected TabPFN probes: standard 420k/280k (with tokens) and raw 420k; standard 500k OOM.
 
 ## Reproduce / inspect

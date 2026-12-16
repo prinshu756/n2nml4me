@@ -24,7 +24,7 @@ OUT = Path("/kaggle/working/tabpfn35_fast560k")
 OUT.mkdir(parents=True, exist_ok=True)
 FOLDS = [int(x) for x in os.environ.get("S6E12_FOLDS", "0").split(",")]
 CONTEXT = int(os.environ.get("S6E12_CONTEXT", "560000"))
-BATCH = int(os.environ.get("S6E12_BATCH", "4096"))
+BATCH = int(os.environ.get("S6E12_BATCH", "1024"))
 print({"folds": FOLDS, "context": CONTEXT, "batch": BATCH, "torch": torch.__version__,
        "tabpfn": __import__("tabpfn").__version__}, flush=True)
 
@@ -45,26 +45,40 @@ folds = np.full(len(train), -1, dtype=np.int8)
 for k, (_, va) in enumerate(StratifiedKFold(5, shuffle=True, random_state=42).split(np.zeros(len(y)), y)):
     folds[va] = k
 ckpt = hf_hub_download("Prior-Labs/tabpfn_3_5", "tabpfn-v3.5-fast-20260909.safetensors")
+def run_one(fit_idx, va, n_estimators, attempt):
+    clf = TabPFNClassifier(
+        model_path=ckpt, n_estimators=n_estimators, random_state=5000 + fold, device="cuda",
+        ignore_pretraining_limits=True, fit_mode="low_memory",
+        inference_precision="autocast", categorical_features_indices=cat_idx, memory_saving_mode=True,
+    )
+    clf.fit(Xtr[fit_idx], y[fit_idx])
+    def predict(Q):
+        return np.concatenate([clf.predict_proba(Q[i:i + BATCH])[:, 1] for i in range(0, len(Q), BATCH)])
+    result = predict(Xtr[va]), predict(Xte)
+    del clf
+    torch.cuda.empty_cache()
+    return result
+
+
 for fold in FOLDS:
     t0 = time.time()
     fit_pool = np.where(folds != fold)[0]
     rng = np.random.default_rng(5000 + fold)
     fit_idx = np.sort(rng.choice(fit_pool, min(CONTEXT, len(fit_pool)), replace=False))
     va = np.where(folds == fold)[0]
-    clf = TabPFNClassifier(
-        model_path=ckpt, n_estimators=2, random_state=5000 + fold, device="cuda",
-        ignore_pretraining_limits=True, fit_mode="fit_with_cache", kv_cache_precision="int8",
-        inference_precision="autocast", categorical_features_indices=cat_idx, memory_saving_mode=True,
-        keep_cache_on_device=False,
-    )
-    clf.fit(Xtr[fit_idx], y[fit_idx])
-    predict = lambda Q: np.concatenate([clf.predict_proba(Q[i:i + BATCH])[:, 1] for i in range(0, len(Q), BATCH)])
-    p_va, p_te = predict(Xtr[va]), predict(Xte)
+    try:
+        torch.cuda.reset_peak_memory_stats()
+        p_va, p_te = run_one(fit_idx, va, 2, "fast560-lowmem")
+        attempt = f"lowmem560-{len(fit_idx)}"
+    except torch.cuda.OutOfMemoryError:
+        print(f"fold={fold} low-memory 560k OOM; falling back to 420k, 1 estimator", flush=True)
+        torch.cuda.empty_cache()
+        fit_idx = np.sort(rng.choice(fit_pool, min(420000, len(fit_pool)), replace=False))
+        p_va, p_te = run_one(fit_idx, va, 1, "fallback420-lowmem")
+        attempt = "lowmem420-fallback"
     np.savez(OUT / f"fold{fold}.npz", va=va, p_va=p_va, p_te=p_te, fit_idx=fit_idx)
-    print(f"fold={fold} AUC={roc_auc_score(y[va], p_va):.8f} seconds={time.time()-t0:.0f} "
+    print(f"fold={fold} attempt={attempt} AUC={roc_auc_score(y[va], p_va):.8f} seconds={time.time()-t0:.0f} "
           f"total={time.time()-START:.0f} peakGB={torch.cuda.max_memory_allocated()/2**30:.2f}", flush=True)
-    del clf
-    torch.cuda.empty_cache()
 
 if all((OUT / f"fold{k}.npz").exists() for k in range(5)):
     oof = np.zeros(len(train), dtype=np.float32)
