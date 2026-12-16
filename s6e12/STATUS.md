@@ -1,6 +1,6 @@
 # S6E12 campaign status
 
-Last verified: 2026-12-17 ~01:45 UTC
+Last verified: 2026-12-17 ~02:15 UTC
 
 ## Objective and leaderboard
 
@@ -13,6 +13,9 @@ Last verified: 2026-12-17 ~01:45 UTC
 
 | UTC | Candidate | Public AUC | Decision |
 |---|---|---:|---|
+| Dec 16 18:41 | Anchor + diverse holdout rank blend w=0.15 | 0.83898 | reject |
+| Dec 16 18:41 | Anchor + diverse holdout rank blend w=0.30 | 0.83881 | reject |
+| Dec 16 18:41 | Anchor + diverse holdout rank blend w=0.50 | 0.83847 | reject |
 | Dec 16 00:59 | Direct-AUC residual blend, nested +0.000009 | 0.83907 | tied; not an improvement |
 | Dec 16 00:59 | Updated Part4 public anchor | 0.83907 | current best |
 | Dec 15 23:28 | Diverse transformer/HybGen residual s0.20, OOF +0.000031 | 0.83904 | reject: OOF gain did not transfer |
@@ -36,8 +39,10 @@ Last verified: 2026-12-17 ~01:45 UTC
 
 ## Current experiments
 
-1. **TabPFN-3.5-Fast 560k probe** (`prinshudewangan/s6e12-tabpfn35-fast-560k`, source `kaggle_tabpfn_fast560/tabpfn35_fast560k.py`): versions 1 and 2 both failed with the same CUDA OOM during explicit KV-cache construction (12.44/14.56 GB used; needed another 2.14 GB); `keep_cache_on_device=False` did not prevent building the cache on GPU. Version 3 now uses `fit_mode="low_memory"` (no prebuilt KV cache), batch 1024, 2 estimators at 560k, and an automatic in-notebook fallback to 420k/1 estimator on OOM.
-2. **Next recommended step**: if fast-560k v2 fold 0 beats 0.837745, extend to five folds and blend with the public anchor; otherwise retain 0.83907 and move to a different model family. Rejected TabPFN probes: standard 420k/280k (with tokens) and raw 420k; standard 500k OOM.
+1. **TabPFN full-context route retired**: v1/v2 OOM during KV-cache construction; v3 `low_memory` fit succeeded but prediction OOMed even at batch 1024 (`TabPFNCUDAOutOfMemoryError`, 14.53/14.56 GB used). A single T4 cannot predict from a 560k tabular context. No API token for TabPFN server inference and dual-T4 provisioning was unavailable.
+2. **Diverse holdout rank blends**: the public holdout model differed by Spearman 0.00554 from the anchor but its own CV was only ~0.8356. Anchor blends at w=0.15/0.30/0.50 scored 0.83898/0.83881/0.83847, all worse than 0.83907. Kaggle rejected a negative-contrast file with HTTP 400; no score.
+3. **Reliable scoring notebook** (`prinshudewangan/s6e12-reliable-best-submission`): launched with the verified 0.83907 artifact in a private Kaggle dataset, so a working notebook produces `submission.csv` instead of failing.
+4. **Next recommended step**: keep the 0.83907 anchor as the fallback; search for a genuinely different signal (not another T4 context OOM or micro-blend) before spending remaining submission quota.
 
 ## Reproduce / inspect
 
