@@ -1,6 +1,6 @@
 # S6E12 campaign status
 
-Last verified: 2026-12-16 ~17:10 UTC
+Last verified: 2026-12-16 ~17:35 UTC
 
 ## Objective and leaderboard
 
@@ -28,15 +28,16 @@ Last verified: 2026-12-16 ~17:10 UTC
 - `struct_lgb_v1`: OOF **0.836182900**; every tested rank blend with Part4 was worse. Rejected.
 - Hybrid GenTF fold 0: **0.836776092**; anchor fold 0 = 0.837745063. Best tiny 2% blend delta only +0.0000004, not meaningful.
 - Hybrid full 5-fold OOF: **0.836850642**. Partial 0–3 blend delta peaked at +0.00000131; rejected.
-- TabPFN-3.5 fold 0, 420k context: **0.833873664** vs anchor fold AUC 0.837745063; every tested anchor blend (1%–100%) was worse. 280k context: **0.833324070**, also worse. Both rejected. Outputs: `kaggle_tabpfn/output_v3_complete/tabpfn35_context420k/fold0.npz` and `kaggle_tabpfn280/output_v1_complete/tabpfn35_context280k/fold0.npz`.
+- TabPFN-3.5 fold 0, 420k context with 39 features: **0.833873664** vs anchor fold AUC 0.837745063; every tested anchor blend (1%–100%) was worse. 280k context: **0.833324070**, also worse. Both rejected. Outputs: `kaggle_tabpfn/output_v3_complete/tabpfn35_context420k/fold0.npz` and `kaggle_tabpfn280/output_v1_complete/tabpfn35_context280k/fold0.npz`.
+- Original-5k field-token surrogate LLR: competition-train AUC **0.724761718** and best anchor rank-blend gain only +0.00000335 at 0.5% weight. Rejected as a direct stack member.
 - Dimitrios + GIRAFFE residual combination `d_g_hyb_s0.200`: OOF +0.00003127, consistent across meta seeds 42/7/2026, but public 0.83904. Rejected.
 - Direct-AUC pairwise blend: nested mean +0.000009, public tied at 0.83907.
 
 ## Current experiments
 
-1. **Original-5k generative surrogate LLR** (`train_original_surrogate.py`): training relaunched locally at ~17:20 UTC after a server restart; scores competition train/test with log p(x|Yes)-log p(x|No). This is the missing input in the leader's prior TabPFN recipe.
-2. **Raw TabPFN-3.5 500k probe** (`prinshudewangan/s6e12-tabpfn35-raw-500k`, source `kaggle_tabpfn_raw/tabpfn35_raw500k.py`): Kaggle T4 run launched ~17:25 UTC. Unlike the rejected probes, it uses only the raw 27 columns and native categoricals, isolating the effect of context size and avoiding the degraded 39-feature token encoding.
-3. **Next recommended GPU step**: if the raw probe improves fold-0 AUC, extend it to all five folds and combine with the validated surrogate LLR; otherwise keep the 0.83907 anchor and avoid further TabPFN context probes.
+1. **Raw TabPFN-3.5 500k probe** (`prinshudewangan/s6e12-tabpfn35-raw-500k`): failed with CUDA OOM; no predictions.
+2. **Raw TabPFN-3.5 420k probe** (`prinshudewangan/s6e12-tabpfn35-raw-420k`, source `kaggle_tabpfn_raw420/tabpfn35_raw420k.py`): Kaggle T4 run launched ~17:30 UTC with raw 27 columns, native categoricals only, expanded-segment allocator, and the proven 420k context. This is the last TabPFN context probe unless fold 0 clearly beats the anchor fold.
+3. **Next recommended step**: if raw-420k improves fold-0 AUC over 0.837745, extend it to five folds and test the validated residual blend; otherwise keep the 0.83907 anchor and move to a different model family.
 
 ## Reproduce / inspect
 
