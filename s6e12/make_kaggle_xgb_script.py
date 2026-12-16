@@ -6,6 +6,7 @@ dst.mkdir(exist_ok=True)
 helper = (src / "train_struct_lgb.py").read_text(encoding="utf-8")
 helper = helper[:helper.index("def rank01")]
 helper = helper.replace("from __future__ import annotations\n", "")
+helper = "\n".join(line for line in helper.splitlines() if "OUT.mkdir(parents=True, exist_ok=True)" not in line) + "\n"
 xgb_code = (src / "train_xgb_te10.py").read_text(encoding="utf-8")
 xgb_code = xgb_code.replace("from __future__ import annotations\n", "")
 xgb_code = xgb_code.replace("from train_struct_lgb import DATA, add_unsupervised_features, build_keys, add_target_encodings", "")

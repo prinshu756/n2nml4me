@@ -18,7 +18,6 @@ from sklearn.model_selection import StratifiedKFold
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 OUT = ROOT / "artifacts" / "struct_lgb_v1"
-OUT.mkdir(parents=True, exist_ok=True)
 SEED = 123
 N_FOLDS = 5
 CATS = ["gender", "marital_status", "education_level", "department", "job_role", "work_mode"]
