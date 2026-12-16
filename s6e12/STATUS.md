@@ -1,6 +1,6 @@
 # S6E12 campaign status
 
-Last verified: 2026-12-16 ~17:35 UTC
+Last verified: 2026-12-16 ~18:40 UTC
 
 ## Objective and leaderboard
 
@@ -30,14 +30,14 @@ Last verified: 2026-12-16 ~17:35 UTC
 - Hybrid full 5-fold OOF: **0.836850642**. Partial 0–3 blend delta peaked at +0.00000131; rejected.
 - TabPFN-3.5 fold 0, 420k context with 39 features: **0.833873664** vs anchor fold AUC 0.837745063; every tested anchor blend (1%–100%) was worse. 280k context: **0.833324070**, also worse. Both rejected. Outputs: `kaggle_tabpfn/output_v3_complete/tabpfn35_context420k/fold0.npz` and `kaggle_tabpfn280/output_v1_complete/tabpfn35_context280k/fold0.npz`.
 - Original-5k field-token surrogate LLR: competition-train AUC **0.724761718** and best anchor rank-blend gain only +0.00000335 at 0.5% weight. Rejected as a direct stack member.
+- TabPFN-3.5 fold 0, raw 27 features, 420k context: **0.834888170** vs anchor fold 0.837745063; best rank/logit/probability blend gain only +0.0000016–0.0000017 at 2–3%. Rejected; output `kaggle_tabpfn_raw420/output_v1_complete/tabpfn35_raw420k/fold0.npz`.
 - Dimitrios + GIRAFFE residual combination `d_g_hyb_s0.200`: OOF +0.00003127, consistent across meta seeds 42/7/2026, but public 0.83904. Rejected.
 - Direct-AUC pairwise blend: nested mean +0.000009, public tied at 0.83907.
 
 ## Current experiments
 
-1. **Raw TabPFN-3.5 500k probe** (`prinshudewangan/s6e12-tabpfn35-raw-500k`): failed with CUDA OOM; no predictions.
-2. **Raw TabPFN-3.5 420k probe** (`prinshudewangan/s6e12-tabpfn35-raw-420k`, source `kaggle_tabpfn_raw420/tabpfn35_raw420k.py`): Kaggle T4 run launched ~17:30 UTC with raw 27 columns, native categoricals only, expanded-segment allocator, and the proven 420k context. This is the last TabPFN context probe unless fold 0 clearly beats the anchor fold.
-3. **Next recommended step**: if raw-420k improves fold-0 AUC over 0.837745, extend it to five folds and test the validated residual blend; otherwise keep the 0.83907 anchor and move to a different model family.
+1. **TabPFN-3.5-Fast 560k probe** (`prinshudewangan/s6e12-tabpfn35-fast-560k`, source `kaggle_tabpfn_fast560/tabpfn35_fast560k.py`): Kaggle T4 run launched ~18:35 UTC with raw 27 columns, 2 estimators, and the full ~560k outer-train context. Uses the smaller/fast checkpoint because the standard checkpoint OOMs above 420k and the API could not provision dual T4s.
+2. **Next recommended step**: if fast-560k fold 0 beats 0.837745, extend to five folds and blend with the public anchor; otherwise retain 0.83907 and move to a different model family. Rejected TabPFN probes: standard 420k/280k (with tokens) and raw 420k; standard 500k OOM.
 
 ## Reproduce / inspect
 
