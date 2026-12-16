@@ -55,6 +55,7 @@ for fold in FOLDS:
         model_path=ckpt, n_estimators=2, random_state=5000 + fold, device="cuda",
         ignore_pretraining_limits=True, fit_mode="fit_with_cache", kv_cache_precision="int8",
         inference_precision="autocast", categorical_features_indices=cat_idx, memory_saving_mode=True,
+        keep_cache_on_device=False,
     )
     clf.fit(Xtr[fit_idx], y[fit_idx])
     predict = lambda Q: np.concatenate([clf.predict_proba(Q[i:i + BATCH])[:, 1] for i in range(0, len(Q), BATCH)])

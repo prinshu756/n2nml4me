@@ -1,6 +1,6 @@
 # S6E12 campaign status
 
-Last verified: 2026-12-16 ~18:40 UTC
+Last verified: 2026-12-17 ~00:30 UTC
 
 ## Objective and leaderboard
 
@@ -36,8 +36,8 @@ Last verified: 2026-12-16 ~18:40 UTC
 
 ## Current experiments
 
-1. **TabPFN-3.5-Fast 560k probe** (`prinshudewangan/s6e12-tabpfn35-fast-560k`, source `kaggle_tabpfn_fast560/tabpfn35_fast560k.py`): Kaggle T4 run launched ~18:35 UTC with raw 27 columns, 2 estimators, and the full ~560k outer-train context. Uses the smaller/fast checkpoint because the standard checkpoint OOMs above 420k and the API could not provision dual T4s.
-2. **Next recommended step**: if fast-560k fold 0 beats 0.837745, extend to five folds and blend with the public anchor; otherwise retain 0.83907 and move to a different model family. Rejected TabPFN probes: standard 420k/280k (with tokens) and raw 420k; standard 500k OOM.
+1. **TabPFN-3.5-Fast 560k probe** (`prinshudewangan/s6e12-tabpfn35-fast-560k`, source `kaggle_tabpfn_fast560/tabpfn35_fast560k.py`): version 1 failed with CUDA OOM during KV-cache construction (12.44/14.56 GB used; needed another 2.14 GB). Version 2 was pushed with `keep_cache_on_device=False`, which offloads the KV cache to CPU while retaining raw 27 columns, 2 estimators, and the full ~560k context. Slower inference is acceptable; no context/quality tradeoff.
+2. **Next recommended step**: if fast-560k v2 fold 0 beats 0.837745, extend to five folds and blend with the public anchor; otherwise retain 0.83907 and move to a different model family. Rejected TabPFN probes: standard 420k/280k (with tokens) and raw 420k; standard 500k OOM.
 
 ## Reproduce / inspect
 
