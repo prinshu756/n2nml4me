@@ -34,8 +34,9 @@ Last verified: 2026-12-16 ~17:10 UTC
 
 ## Current experiments
 
-1. **Original-5k generative surrogate LLR** (`train_original_surrogate.py`): prepared to train a field-token transformer only on the public original rows, then score competition train/test LLR. This is the missing input in the leader's prior TabPFN recipe; local run was interrupted by a server restart and needs relaunching.
-2. **Next recommended GPU step**: after the surrogate LLR is validated, train a TabPFN-3.5 context model with the LLR appended or use a stronger TFM on Kaggle GPU; do not repeat the plain 420k/280k probes, which were worse. The 0.84164 leader likely had a larger GPU context and the surrogate feature.
+1. **Original-5k generative surrogate LLR** (`train_original_surrogate.py`): training relaunched locally at ~17:20 UTC after a server restart; scores competition train/test with log p(x|Yes)-log p(x|No). This is the missing input in the leader's prior TabPFN recipe.
+2. **Raw TabPFN-3.5 500k probe** (`prinshudewangan/s6e12-tabpfn35-raw-500k`, source `kaggle_tabpfn_raw/tabpfn35_raw500k.py`): Kaggle T4 run launched ~17:25 UTC. Unlike the rejected probes, it uses only the raw 27 columns and native categoricals, isolating the effect of context size and avoiding the degraded 39-feature token encoding.
+3. **Next recommended GPU step**: if the raw probe improves fold-0 AUC, extend it to all five folds and combine with the validated surrogate LLR; otherwise keep the 0.83907 anchor and avoid further TabPFN context probes.
 
 ## Reproduce / inspect
 
