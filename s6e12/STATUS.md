@@ -1,6 +1,6 @@
 # S6E12 campaign status
 
-Last verified: 2026-12-17 ~14:20 UTC
+Last verified: 2026-12-17 ~21:45 UTC (manual submission attempt, schedules deleted)
 
 ## Objective and leaderboard
 
@@ -50,7 +50,7 @@ Last verified: 2026-12-17 ~14:20 UTC
 5. **XGBoost GA2M 10-fold** (`prinshudewangan/s6e12-xgb-cpu-10fold-ga2m`): Kaggle CPU version 3 completed all 10 folds and wrote OOF/test/submission before a harmless final error trying to read a missing local anchor path. Full OOF **0.836265991** vs Part4 anchor 0.837787209; best rank-blend gain only +0.0000009 at w=0.02. Rejected.
 6. **New stronger public artifacts found**: `omralinovtllama/s6e12-rank-stability` reports public **0.83913** and `omralinovtllama/s6e12-ranking-curvature` reports **0.83911**. The latter's `submission.csv` is downloaded and schema-valid; the former has no downloadable output, but can be submitted as a code competition submission from kernel version 3 (fallback versions 2/1). Today's quota was already exhausted, so these are queued for 2026-12-18 00:05 UTC.
 7. **390-model super-bank stack** (`stack_dariush_bank.py`, dataset `dariushafshar/s6e12-oof-super-bank`): nested-CV stack OOF **0.837835527** vs anchor 0.837787209. A 50/50 rank blend reaches **0.837882913**, with **5/5 folds better**, mean delta +0.0001016, SE 0.0000113. Candidate `artifacts/dariush_super_stack/dariush_blend_w0.500.csv` is schema-valid. Queued for the quota reset. `refine_super_bank_blend.py` tested adding transformer residuals: nested mean gain −0.000002 and full gain +0.0000012, so the extra terms were rejected. `meta_lightgbm_super_bank.py` tested a nonlinear LightGBM meta over the bank: OOF 0.837757 and best anchor blend 0.837803, both below the linear 50/50 blend; rejected. `auc_direct_super_bank.py` tested pairwise-AUC-optimized weights: nested mean 0.837730, also below the robust blend's fold mean 0.837890; rejected. `auc_surrogate_history.py` fit a surrogate to 15 scored rank-move submissions: LOO correlation 0.779, MAE 0.000094, but its proposed rank move predicts only 0.839031, below the 0.83908 anchor; rejected.
-8. **Next recommended step / reset queue**: automation `s6e12-reset-submit-v1-kernel` runs at 2026-12-18 00:01 UTC: (1) rank-stability 0.83913 kernel **version 1** output — direct API probe verified v1 contains `submission.csv` while v2/v3 do not, (2) robust super-bank blend, (3) curvature 0.83911, (4) `curv_dariush_w0.30.csv`, (5) `curv_dariush_w0.15.csv` if quota remains. `s6e12-reset-verify-0020` checks results at 00:20 UTC. `make_curv_blends.py` generated the last two. Verify all scores and keep the best; after that only OOF-supported new models.
+8. **Manual attempt 21:43 UTC (per user: no scheduling)**: both reset automations deleted (verified empty). Direct submissions attempted immediately: code-submission for rank-stability v1 returned `Permission 'kernelSessions.get' was denied`; CLI submit of `dariush_blend_w0.500.csv` returned HTTP 400 (daily quota exhausted, 5 used 2026-12-17). Submission list unchanged — no new score. Next manual attempt at/after 2026-12-18 00:01 UTC quota reset, in order: (1) rank-stability kernel **version 1** (`create_code_competition_submission`; v2/v3 verified to lack `submission.csv`), (2) robust super-bank blend, (3) curvature 0.83911, (4) `curv_dariush_w0.30.csv`, (5) `curv_dariush_w0.15.csv`.
 
 ## Reproduce / inspect
 
