@@ -1,6 +1,6 @@
 # S6E12 campaign status
 
-Last verified: 2026-12-17 ~11:50 UTC
+Last verified: 2026-12-17 ~12:10 UTC
 
 ## Objective and leaderboard
 
@@ -49,7 +49,8 @@ Last verified: 2026-12-17 ~11:50 UTC
 4. **CPU full-context TabPFN** (`prinshudewangan/s6e12-tabpfn-cpu-full560`): fit completed in 3 s on CPU, but batched prediction from a 560k context was too slow and the kernel was CANCELLED with no prediction artifact. Route rejected.
 5. **XGBoost GA2M 10-fold** (`prinshudewangan/s6e12-xgb-cpu-10fold-ga2m`): Kaggle CPU version 3 completed all 10 folds and wrote OOF/test/submission before a harmless final error trying to read a missing local anchor path. Full OOF **0.836265991** vs Part4 anchor 0.837787209; best rank-blend gain only +0.0000009 at w=0.02. Rejected.
 6. **New stronger public artifacts found**: `omralinovtllama/s6e12-rank-stability` reports public **0.83913** and `omralinovtllama/s6e12-ranking-curvature` reports **0.83911**. The latter's `submission.csv` is downloaded and schema-valid; the former has no downloadable output, but can be submitted as a code competition submission from kernel version 3 (fallback versions 2/1). Today's quota was already exhausted, so these are queued for 2026-12-18 00:05 UTC.
-7. **Next recommended step**: submit the 0.83913 kernel output and 0.83911 curvature file at quota reset, verify scores, and keep whichever is best. After that, only OOF-supported new models.
+7. **390-model super-bank stack** (`stack_dariush_bank.py`, dataset `dariushafshar/s6e12-oof-super-bank`): nested-CV stack OOF **0.837835527** vs anchor 0.837787209. A 50/50 rank blend reaches **0.837882913**, with **5/5 folds better**, mean delta +0.0001016, SE 0.0000113. Candidate `artifacts/dariush_super_stack/dariush_blend_w0.500.csv` is schema-valid. Queued for the quota reset.
+8. **Next recommended step**: at reset submit (1) rank-stability 0.83913 kernel output, (2) the super-bank robust blend, (3) curvature 0.83911; verify and keep the best. After that, only OOF-supported new models.
 
 ## Reproduce / inspect
 
