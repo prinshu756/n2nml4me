@@ -1,18 +1,22 @@
 # S6E12 campaign status
 
-Last verified: 2026-12-17 ~03:30 UTC
+Last verified: 2026-12-17 ~11:10 UTC
 
 ## Objective and leaderboard
 
 - Metric: ROC-AUC; deadline: 2026-12-31 23:59 UTC; limit: 5 submissions/day.
-- Current team: **Prinshu Dewangan**, public **rank 31 / 1,885**, best public score **0.83907**.
+- Current team: **Prinshu Dewangan**, public **rank 31 / 2,015**, best public score **0.83908**.
 - Leader: URAD, **0.84164**. Second: NUDTDMNYN, 0.83958.
-- Verified leaderboard snapshot: `leaderboard_latest/leaderboard.csv`.
+- Verified leaderboard snapshot: `leaderboard_after/leaderboard.csv`.
 
 ## Scored submissions (newest first)
 
 | UTC | Candidate | Public AUC | Decision |
 |---|---|---:|---|
+| Dec 17 11:04 | Updated Part4 265-OOF GenTF anchor | 0.83908 | current best |
+| Dec 17 11:03 | Updated anchor + same-pipeline contrasts w=0.25 | 0.83907 | reject |
+| Dec 17 11:03 | Updated anchor + who-carries stack w=0.25 | 0.83907 | reject |
+| Dec 17 11:01 | Consensus-bounded rank update V11 | 0.83907 | reject |
 | Dec 16 18:41 | Anchor + diverse holdout rank blend w=0.15 | 0.83898 | reject |
 | Dec 16 18:41 | Anchor + diverse holdout rank blend w=0.30 | 0.83881 | reject |
 | Dec 16 18:41 | Anchor + diverse holdout rank blend w=0.50 | 0.83847 | reject |
@@ -42,9 +46,9 @@ Last verified: 2026-12-17 ~03:30 UTC
 1. **TabPFN full-context route retired**: v1/v2 OOM during KV-cache construction; v3 `low_memory` fit succeeded but prediction OOMed even at batch 1024 (`TabPFNCUDAOutOfMemoryError`, 14.53/14.56 GB used). A single T4 cannot predict from a 560k tabular context. No API token for TabPFN server inference and dual-T4 provisioning was unavailable.
 2. **Diverse holdout rank blends**: the public holdout model differed by Spearman 0.00554 from the anchor but its own CV was only ~0.8356. Anchor blends at w=0.15/0.30/0.50 scored 0.83898/0.83881/0.83847, all worse than 0.83907. Kaggle rejected a negative-contrast file with HTTP 400; no score.
 3. **Reliable scoring notebook** (`prinshudewangan/s6e12-reliable-best-submission`): **COMPLETE**. Its output is schema-valid, 299,867 rows, IDs match `sample_submission.csv`, and it is byte-identical to the verified 0.83907 artifact (SHA-256 `921a28ade4b0be06a5c493d714684b49d2e7a55e5bb8c68cd891cb2351d598d3`). This replaces the repeatedly failing TabPFN notebook with a dependable scoring artifact.
-4. **CPU full-context TabPFN** (`prinshudewangan/s6e12-tabpfn-cpu-full560`, source `kaggle_tabpfn_cpu/tabpfn_cpu_full560.py`): version 1 failed on an index-mask bug (`!=` against index array); fixed to `~np.isin`. Version 2 is RUNNING and uses CPU RAM instead of VRAM, TabPFN-3.5-Fast, full ~560k context, `fit_preprocessors`, batch 64, and resumable partial predictions. First run writes fold-0 validation predictions; only if they beat 0.837745 will a second run generate test predictions.
-5. **XGBoost GA2M 10-fold** (`prinshudewangan/s6e12-xgb-cpu-10fold-ga2m`, generated from `train_xgb_te10.py` via `make_kaggle_xgb_script.py`): GPU attempts died after two folds; local CPU runs were killed by harness restarts. Kaggle notebook v1 failed before training because imported helper code tried to mkdir under read-only `/kaggle/src`; v2 failed because competition data was searched under `/kaggle/working` instead of `/kaggle/input`. Generator now fixes both; version 3 is RUNNING and writes per-fold OOF/test artifacts. Judged by full OOF plus marginal anchor blend before any submission.
-6. **Next recommended step**: evaluate CPU full-context fold 0 and XGBoost 10-fold OOF; only a model that beats the 0.837787 anchor OOF and has a plausible public gain gets a submission. Otherwise preserve 0.83907.
+4. **CPU full-context TabPFN** (`prinshudewangan/s6e12-tabpfn-cpu-full560`): fit completed in 3 s on CPU, but batched prediction from a 560k context was too slow and the kernel was CANCELLED with no prediction artifact. Route rejected.
+5. **XGBoost GA2M 10-fold** (`prinshudewangan/s6e12-xgb-cpu-10fold-ga2m`): Kaggle CPU version 3 completed all 10 folds and wrote OOF/test/submission before a harmless final error trying to read a missing local anchor path. Full OOF **0.836265991** vs Part4 anchor 0.837787209; best rank-blend gain only +0.0000009 at w=0.02. Rejected.
+6. **Next recommended step**: preserve the 0.83908 anchor; seek a genuinely different signal rather than micro-blends of near-duplicate public stacks. Use fresh quota only for OOF-supported models.
 
 ## Reproduce / inspect
 
