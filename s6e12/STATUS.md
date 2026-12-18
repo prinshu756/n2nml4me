@@ -1,19 +1,24 @@
 # S6E12 campaign status
 
-Last verified: 2026-12-17 ~23:03 UTC (manual re-attempt at user request; still quota-blocked)
+Last verified: 2026-12-18 ~12:25 UTC (manual reset queue submitted)
 
 ## Objective and leaderboard
 
 - Metric: ROC-AUC; deadline: 2026-12-31 23:59 UTC; limit: 5 submissions/day.
-- Current team: **Prinshu Dewangan**, public **rank 31 / 2,015**, best public score **0.83908**.
-- Leader: URAD, **0.84164**. Second: NUDTDMNYN, 0.83958.
-- Verified leaderboard snapshot: `leaderboard_after/leaderboard.csv`.
+- Current team: **Prinshu Dewangan**, public **rank 86 / 2,131**, best public score **0.83911**.
+- Leader: URAD, **0.84164**. Second: Anes Meftah, 0.84066.
+- Verified leaderboard snapshot: `leaderboard_dec18/leaderboard.csv`.
 
 ## Scored submissions (newest first)
 
 | UTC | Candidate | Public AUC | Decision |
 |---|---|---:|---|
-| Dec 17 11:04 | Updated Part4 265-OOF GenTF anchor | 0.83908 | current best |
+| Dec 18 12:24 | Curvature + super-bank blend w0.05 | PENDING | scored pending at last check |
+| Dec 18 12:23 | Public ranking curvature (omralinov) | 0.83911 | current best |
+| Dec 18 12:23 | Curvature + super-bank blend w0.15 | 0.83910 | reject |
+| Dec 18 12:23 | Curvature + super-bank blend w0.30 | 0.83909 | reject |
+| Dec 18 12:23 | 390-model super-bank 50/50 blend | 0.83903 | reject: OOF gain did not transfer |
+| Dec 17 11:04 | Updated Part4 265-OOF GenTF anchor | 0.83908 | previous best |
 | Dec 17 11:03 | Updated anchor + same-pipeline contrasts w=0.25 | 0.83907 | reject |
 | Dec 17 11:03 | Updated anchor + who-carries stack w=0.25 | 0.83907 | reject |
 | Dec 17 11:01 | Consensus-bounded rank update V11 | 0.83907 | reject |
@@ -50,7 +55,7 @@ Last verified: 2026-12-17 ~23:03 UTC (manual re-attempt at user request; still q
 5. **XGBoost GA2M 10-fold** (`prinshudewangan/s6e12-xgb-cpu-10fold-ga2m`): Kaggle CPU version 3 completed all 10 folds and wrote OOF/test/submission before a harmless final error trying to read a missing local anchor path. Full OOF **0.836265991** vs Part4 anchor 0.837787209; best rank-blend gain only +0.0000009 at w=0.02. Rejected.
 6. **New stronger public artifacts found**: `omralinovtllama/s6e12-rank-stability` reports public **0.83913** and `omralinovtllama/s6e12-ranking-curvature` reports **0.83911**. The latter's `submission.csv` is downloaded and schema-valid; the former has no downloadable output, but can be submitted as a code competition submission from kernel version 3 (fallback versions 2/1). Today's quota was already exhausted, so these are queued for 2026-12-18 00:05 UTC.
 7. **390-model super-bank stack** (`stack_dariush_bank.py`, dataset `dariushafshar/s6e12-oof-super-bank`): nested-CV stack OOF **0.837835527** vs anchor 0.837787209. A 50/50 rank blend reaches **0.837882913**, with **5/5 folds better**, mean delta +0.0001016, SE 0.0000113. Candidate `artifacts/dariush_super_stack/dariush_blend_w0.500.csv` is schema-valid. Queued for the quota reset. `refine_super_bank_blend.py` tested adding transformer residuals: nested mean gain −0.000002 and full gain +0.0000012, so the extra terms were rejected. `meta_lightgbm_super_bank.py` tested a nonlinear LightGBM meta over the bank: OOF 0.837757 and best anchor blend 0.837803, both below the linear 50/50 blend; rejected. `auc_direct_super_bank.py` tested pairwise-AUC-optimized weights: nested mean 0.837730, also below the robust blend's fold mean 0.837890; rejected. `auc_surrogate_history.py` fit a surrogate to 15 scored rank-move submissions: LOO correlation 0.779, MAE 0.000094, but its proposed rank move predicts only 0.839031, below the 0.83908 anchor; rejected.
-8. **Manual attempts 21:43 and 23:03 UTC (per user: no scheduling)**: both reset automations deleted (verified empty). Direct submissions attempted immediately twice: code-submission for rank-stability v1 returned `Permission 'kernelSessions.get' was denied` (Code Mode gateway); CLI submit of `dariush_blend_w0.500.csv` returned HTTP 400 (daily quota exhausted, 5 used 2026-12-17). Submission list unchanged — no new score. Note: Kaggle quota resets at 00:00 UTC (= 05:30 IST), so local IST date rolling over does not reset it. Next manual attempt at/after 2026-12-18 00:01 UTC, in order: (1) rank-stability kernel **version 1** (`create_code_competition_submission`; v2/v3 verified to lack `submission.csv`), (2) robust super-bank blend, (3) curvature 0.83911, (4) `curv_dariush_w0.30.csv`, (5) `curv_dariush_w0.15.csv`.
+8. **Manual attempts 21:43/23:03 UTC Dec17 (quota-blocked), then 12:22 UTC Dec18 reset queue executed manually**: code-submission for rank-stability v1 repeatedly returned gateway `Permission 'kernelSessions.get' was denied`, and direct Kaggle API `competition_submit_code` returned HTTP 403 Forbidden — another user's kernel cannot be code-submitted from this account, so the 0.83913 artifact could not be submitted. All four local files submitted successfully Dec18: curvature **0.83911** (new best), curv+superbank w0.15 0.83910, w0.30 0.83909, super-bank blend 0.83903; w0.05 was PENDING at last check. Rank slid to 86/2,131 as the field scored.
 
 ## Reproduce / inspect
 
