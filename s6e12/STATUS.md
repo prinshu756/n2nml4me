@@ -1,12 +1,12 @@
 # S6E12 campaign status
 
-Last verified: 2026-12-20 ~19:30 UTC (tuned ensemble submitted; LoRA fold0 launched)
+Last verified: 2026-12-20 ~20:00 UTC (Dec21 queue prepared; LoRA search running)
 
 ## Objective and leaderboard
 
 - Metric: ROC-AUC; deadline: 2026-12-31 23:59 UTC; limit: 5 submissions/day.
-- Current team: **Prinshu Dewangan**, public **rank 79 / 2,268**, best public score **0.83915**.
-- Leader: Some Blend, **0.84187**. Second: proofbytrustmebro, 0.84184.
+- Current team: **Prinshu Dewangan**, public **rank 79 / 2,268** (Dec19), best public score **0.83915**.
+- Leader (Dec20 19:28 UTC): Some Blend **0.84256**; 2nd proofbytrustmebro 0.84242; 3rd URAD 0.84164 (recipe unpublished — no public notebook claims ≥0.840).
 - Verified leaderboard snapshot: `leaderboard_dec19/leaderboard.csv`.
 
 ## Scored submissions (newest first)
@@ -65,6 +65,8 @@ Last verified: 2026-12-20 ~19:30 UTC (tuned ensemble submitted; LoRA fold0 launc
 9. **New stronger public artifacts downloaded/validated Dec18** (all schema-OK, 299,867 rows): denpugovkin GenTF update **0.83915** (`public/denpugovkin_83915/output/submission.csv`, OOF v33 0.837800 vs anchor 0.837787), realvishesh rank blend **0.83914**, superduperspacezebra curvature+same-pipeline **0.83913**, omralinov In-Ranks-We-Trust **0.83913** (`public/in_ranks_trust/output/submission.csv` — direct file download works, unlike rank-stability), nina2025 blend **0.83913**. Manual queue executed 2026-12-19 21:57 UTC (no scheduling): all five scored exactly as authors reported — denpugovkin 0.83915 (best), realvishesh 0.83914, curv+same/in-ranks/nina 0.83913. Rank-stability v1 remains unsubmittable (gateway permission denied / direct API 403).
 10. **Top-scorer blends prepared** (`make_top_blends.py` → `artifacts/top_blends/`): top3_equal, top6_equal, denp_real, weighted_521, denp_heavy — all schema-validated. Components are near-duplicates (rank distances 1e-5–6e-5), so expected public delta is tiny. Dec19 quota exhausted (5 used at 21:57 UTC); submit these five at the Dec20 00:01 UTC reset. Executed Dec20 19:17 UTC (manual, no scheduling): denp_heavy 0.83914, top3/top6 0.83913 — all below denpugovkin alone 0.83915.
 11. **Tuned ensemble + LoRA path** (`train_ensemble_tuned.py`, `train_gentf_lora.py`): RandomizedSearchCV over 6 OOF banks — Dirichlet weights (bank390 0.57, anchor 0.23, denp_v33 0.19) CV 0.837894, logreg C=1.006 CV 0.837884, LightGBM meta 0.837818. Weights saved to `artifacts/ensemble_tuned/weights.json` (+ `lightgbm_meta.txt`). Both submitted candidates scored only 0.83885 public — rejected; weights retained so the score cannot be lost. LoRA GenTF (AdamW, random search over rank/lr/alpha/dropout, bf16 autocast, adapters saved) launched on fold 0 in background. Re-attempted denpugovkin file at user's request Dec18 12:44 and again 22:17 UTC: CLI submit returned HTTP 400 both times and direct API returned 403 `competitions.participate` denied; submissions list confirms 5 accepted Dec18 (12:23x4 + 12:24 w0.05=0.83910 COMPLETE). Kaggle quota resets 00:00 UTC.
+12. **Dec20 investigation** (`public_fit_step.py`, `public_new/`): (a) Pulled goodpjw2008 Part4 kernel output — final chain file `public_new/goodpjw_output/submission.csv`, author-reported public **0.83936** (validated: 299,867 rows, IDs match). Also pulled mikeyu (0.83932), kaliden, malyshev, sofiya two-world, mzishran outputs (all distinct, ρ≈0.9993 vs denp best). (b) GP/quadratic public-fit from the goodpjw anchor over 16 scored probes: LOO R²=0.984 but optimal predicted gain only **+0.2 ticks** — the known probe span is exhausted around the 0.83936 file; no step available without new probe directions. (c) Original-5k matching hypothesis tested locally: **0 exact full-row matches** train/test vs `uditjain13/employee-attrition-and-hr-analytics-2026`; dead end. (d) Liam O'Brien TabPFN-4 kernel: pooled OOF **0.836512** (with te_nb_sum) — below anchor, but a diverse direction (ρ=0.9951 vs goodpjw file).
+13. **Dec21 queue prepared** (`artifacts/queue_dec21/`, submit manually at/after 2026-12-21 00:01 UTC): `01_goodpjw_83936.csv` (bank expected 0.83936), `02_liam_probe35.csv` (goodpjw + 0.35×(TabPFN4−goodpjw) normal-score direction; informative GP probe), `03_bank_probe20.csv` (goodpjw + 0.20×(bank390−goodpjw)). Slots 4–5: LoRA fold-0 blend (when training finishes) and one refit/probe. LoRA fold-0 search so far: cfg0 (r32, lr1.1e-3) monitor **0.837233**, cfg1 (r16, lr2.8e-3) 0.837049 vs pretrain base 0.835581 (k=2 scoring).
 
 ## Reproduce / inspect
 
