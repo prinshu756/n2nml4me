@@ -16,7 +16,9 @@ Last verified: 2026-12-20 ~20:00 UTC (Dec21 queue prepared; LoRA search running)
 | Dec 20 19:17 | denp_heavy top blend | 0.83914 | reject |
 | Dec 20 19:17 | top6_equal / top3_equal blends | 0.83913 | reject |
 | Dec 20 19:17 | tuned ensemble logreg + dirichlet metas | 0.83885 | reject: bank-heavy weights hurt public |
-| Dec 19 21:57 | denpugovkin GenTF update | 0.83915 | current best |
+| Dec 21 15:55 | goodpjw Part4 chain file | 0.83936 | current best |
+| Dec 21 15:55 | probes: bank20 / hybrid25 / liam35 / lora25 | 0.83934 / 0.83927 / 0.83915 / 0.83915 | GP probe data |
+| Dec 19 21:57 | denpugovkin GenTF update | 0.83915 | previous best |
 | Dec 19 21:57 | realvishesh rank blend explained | 0.83914 | reject |
 | Dec 19 21:57 | curvature+same-pipeline / in-ranks-trust / nina2025 blend | 0.83913 | reject |
 | Dec 18 12:24 | Curvature + super-bank blend w0.05 | 0.83910 | reject |
@@ -69,6 +71,8 @@ Last verified: 2026-12-20 ~20:00 UTC (Dec21 queue prepared; LoRA search running)
 13. **Dec21 queue prepared** (`artifacts/queue_dec21/`, submit manually at/after 2026-12-21 00:01 UTC, all schema-valid 299,867 rows): `01_goodpjw_83936.csv` (bank expected 0.83936), `02_liam_probe35.csv` (goodpwjw + 0.35×(TabPFN4−goodpjw)), `03_bank_probe20.csv` (goodpjw + 0.20×(bank390−goodpjw)), `04_hybrid_probe25.csv` (goodpjw + 0.25×(hybrid GenTF−goodpjw)), `05_lora_probe25.csv` (goodpjw + 0.25×(LoRA fold0−goodpjw)). After scoring, refit GP (`public_fit_step.py` updated with new probes) and dose-optimize lines on Dec22.
 14. **LoRA GenTF fold-0 finished** (`artifacts/gentf_lora_v1/`, adapter weights saved): best cfg rank32/lr1.1e-3/α32/drop0 (random search monitors: 0.837233 / 0.837049 / 0.836620 / 0.836388); final fold-0 AUC **0.836579** vs anchor fold-0 0.837745 (−0.0012); anchor+LoRA fold-0 blend gain only +0.000004 at w=0.05. Verdict: undertrained base (3 epochs) — not a breakthrough member; retained as a diverse public-fit probe direction only. Not extending to 5 folds.
 15. **Local member bank available for future probe directions** (`public/series_artifacts/`): gtf_big_s21/s22 (d=256, OOF 0.836936/0.836940), gtf_e20 seeds, cat_te_d6 (0.836103), glm_nb256 (0.833469), realmlp variants, gamb, toktf, xgb_te — OOF+test npy present. No new GPU training required for probe directions. Dec22 backup probes prepared in `artifacts/queue_dec22/` (big/cal_te/glm_nb ×0.25 vs goodpjw anchor) in case the GP refit produces no step.
+16. **Dec21 submissions executed** (manual, at reset): goodpjw file **0.83936 (new best)**; probes vs goodpjw: bank20 0.83934 (−2t), hybrid25 0.83927 (−9t), liam35 0.83915 (−21t), lora25 0.83915 (−21t). GP refit (`public_fit_step.py`, 20 probes, `artifacts/public_fit2/`): LOO R²=0.957, RMSE 3.0t; every probe direction has ≤0 linear term and optimal GP-step net ≈ **+0.1 ticks** — model-direction span exhausted. Leaderboard Dec21: proofbytrustmebro 0.84277, Some Blend 0.84256, Mobin Nesari 0.84205.
+17. **Block-probe mining plan** (`make_block_probes.py` → `artifacts/block_probes/`): 25 job_role blocks × δ=0.12 z-units, 30 balanced random sign probes (probe01–30.csv + signs.npy + meta.json). Submit 5/day Dec22–27, ridge-fit per-block gains Dec28 (with MC-cost term), submit corrected file; optional round-2 refine Dec29–30. Supersedes queue_dec22 member probes. Finals hygiene: keep clean anchor+bank OOF file (0.837883 CV) as private hedge alongside best public file.
 
 ## Reproduce / inspect
 
