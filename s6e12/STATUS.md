@@ -9,6 +9,8 @@ Last verified: 2026-12-20 ~20:00 UTC (Dec21 queue prepared; LoRA search running)
 - Leader (Dec20 19:28 UTC): Some Blend **0.84256**; 2nd proofbytrustmebro 0.84242; 3rd URAD 0.84164 (recipe unpublished — no public notebook claims ≥0.840).
 - Verified leaderboard snapshot: `leaderboard_dec19/leaderboard.csv`.
 
+19. **BREAKTHROUGH identified (Dec28, per user direction)**: Code-tab top is now goodpjw2008 Part-4 **LB 0.84600** (27 Dec–28 run). Architecture (from its markdown + output): the final file is a chain ending in **Omralinov's NARWHAL Public Super Blend V17/V19** — a label-posterior GP: prior = Dariush super-bank stack posterior; measurements = **896 scored rankings by 176 authors (0.824–0.84170)** read from every notebook version page; rows sorted by posterior odds. Setting-a file scored 0.84470, RealVishesh 90/10 A/B blend 0.84471, chain continues to **0.84600**. Verified locally: `public_new/goodpjw846_output/submission.csv` ≡ `public_new/narwhal_output/submission.csv` ranking (max value diff 1.1e-16; ρ=0.9775 vs our 0.83936 file). Leaderboard Dec28 22:1x UTC: Ike Vayansky **0.84773**, artur 0.84648, dsif2012 0.84634. **Dec29 queue** (`artifacts/queue_dec29/`): slot1 = 0.84600 file (bank it, expect ≈0.8460), slots 2–5 = block probes 24–27 (completes design). Then refit GP-style step / chain further Dec30–31. Finals: best public (0.84600 candidate) + clean hedge (Dec18 anchor+bank).
+
 ## Scored submissions (newest first)
 
 | UTC | Candidate | Public AUC | Decision |
