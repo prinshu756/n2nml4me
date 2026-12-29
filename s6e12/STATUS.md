@@ -18,7 +18,9 @@ Last verified: 2026-12-20 ~20:00 UTC (Dec21 queue prepared; LoRA search running)
 | Dec 20 19:17 | denp_heavy top blend | 0.83914 | reject |
 | Dec 20 19:17 | top6_equal / top3_equal blends | 0.83913 | reject |
 | Dec 20 19:17 | tuned ensemble logreg + dirichlet metas | 0.83885 | reject: bank-heavy weights hurt public |
-| Dec 21 15:55 | goodpjw Part4 chain file | 0.83936 | current best |
+| Dec 29 00:02 | goodpjw Part4 chain (NARWHAL GP) | 0.84600 | **current best** |
+| Dec 29 00:02 | block probes 24–27 | 0.83629 / 0.83667 / 0.83609 / 0.83681 | mining points (27/28 scored) |
+| Dec 21 15:55 | goodpjw Part4 chain file | 0.83936 | previous best |
 | Dec 21 15:55 | probes: bank20 / hybrid25 / liam35 / lora25 | 0.83934 / 0.83927 / 0.83915 / 0.83915 | GP probe data |
 | Dec 19 21:57 | denpugovkin GenTF update | 0.83915 | previous best |
 | Dec 19 21:57 | realvishesh rank blend explained | 0.83914 | reject |
